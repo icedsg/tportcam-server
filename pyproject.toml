@@ -1,6 +1,6 @@
 [project]
 name = "tportcam-server"
-version = "0.1.0"
+version = "0.2.0"
 description = "Finds ONVIF cameras on the LAN, re-streams them to a web grid and optionally sends them to tport.stream"
 license = {text = "MIT"}
 readme = "README.md"
@@ -9,6 +9,7 @@ dependencies = ["httpx>=0.27", "fastapi>=0.115", "uvicorn>=0.30", "zeroconf>=0.1
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+detect = ["av>=18", "ncnn>=1.0.20250503", "numpy>=2"]
 
 [project.scripts]
 tportcam-server = "camgrid_hub.cli:main"
@@ -22,7 +23,7 @@ build-backend = "setuptools.build_meta"
 packages = ["camgrid_hub"]
 
 [tool.setuptools.package-data]
-camgrid_hub = ["web/index.html", "web/assets/*"]
+camgrid_hub = ["web/index.html", "web/assets/*", "models/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

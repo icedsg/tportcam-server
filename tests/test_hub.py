@@ -87,3 +87,15 @@ def test_mdns_service_info():
     assert info.type == SERVICE == "_camgrid._tcp.local."
     assert info.port == 8780 and info.parsed_addresses() == ["192.168.1.20"]
     assert info.properties[b"api"] == b"/api/cameras"
+
+
+def test_manual_rtsp_cameras():
+    from camgrid_hub.cli import manual_cameras
+
+    cams = manual_cameras(["Home=rtsp://127.0.0.1:15540/ch0_0.264,rtsp://127.0.0.1:15540/ch0_1.264",
+                           "Door=rtsp://u:p@10.0.0.9/live"], "admin", "pa ss")
+    assert [c.id for c in cams] == ["cam_Home", "cam_Door"]
+    assert cams[0].main == "rtsp://admin:pa%20ss@127.0.0.1:15540/ch0_0.264"
+    assert cams[0].sub == "rtsp://admin:pa%20ss@127.0.0.1:15540/ch0_1.264"
+    assert cams[1].main == "rtsp://u:p@10.0.0.9/live" and cams[1].sub == ""
+    assert go2rtc_config(cams)["streams"]["cam_Door_sub"] == ["rtsp://u:p@10.0.0.9/live"]

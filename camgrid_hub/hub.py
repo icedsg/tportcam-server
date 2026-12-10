@@ -26,6 +26,7 @@ class HubCamera:
     sub: str = ""
     error: str = ""
     streams: list[dict] = field(default_factory=list)
+    uid: str = ""           # stays the same when the IP changes (ONVIF endpoint address, or the --rtsp name)
 
     def public(self) -> dict:
         return {"id": self.id, "name": self.name, "ip": self.ip, "manufacturer": self.manufacturer,
@@ -55,7 +56,8 @@ def from_described(cam: dict, user: str, password: str) -> HubCamera:
     return HubCamera(id=camera_id(cam["ip"]), name=cam["name"] or cam["ip"], ip=cam["ip"],
                      manufacturer=cam.get("manufacturer", ""), model=cam.get("model", ""), main=main, sub=sub,
                      error=cam.get("error", "") or ("" if main else "no stream URI (credentials?)"),
-                     streams=[{k: s[k] for k in ("profile", "encoding", "size")} for s in streams])
+                     streams=[{k: s[k] for k in ("profile", "encoding", "size")} for s in streams],
+                     uid=cam.get("address", ""))
 
 
 def go2rtc_config(cameras: list[HubCamera], api_listen: str = f"127.0.0.1:{GO2RTC_API}") -> dict:

@@ -63,6 +63,10 @@ run find "$PREFIX/camgrid_hub" -name __pycache__ -prune -exec rm -rf {} +
 [ -x "$PREFIX/venv/bin/python" ] || run python3 -m venv "$PREFIX/venv"
 run "$PREFIX/venv/bin/pip" install -q --upgrade pip
 run "$PREFIX/venv/bin/pip" install -q "$PREFIX"
+# people detection (--detect in a unit drop-in) needs its extra packages
+if grep -rqs -- --detect /etc/systemd/system/camgrid-hub.service.d; then
+  run "$PREFIX/venv/bin/pip" install -q "$PREFIX[detect]"
+fi
 
 say "camera login in $ETC/hub.env"
 if [ -n "$CAM_USER$CAM_PASS$HUB_NAME" ] || [ ! -f "$ETC/hub.env" ]; then

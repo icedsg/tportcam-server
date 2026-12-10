@@ -24,5 +24,14 @@ video { width: 100%; height: 100%; object-fit: contain; display: block; }
 input { background: #0d1117; color: inherit; border: 1px solid #30363d; border-radius: 6px; padding: 4px 8px; font: inherit; }
 .cloud { padding: 0 14px 20px; max-width: 900px; }
 .cloud h2 { font-size: 15px; margin: 6px 0; }
+.cloud p { margin: 0 0 10px; max-width: 640px; }
+.cloud a { color: #58a6ff; }
+.cloud button:disabled { opacity: .5; cursor: default; }
+.signin, .who { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 0 0 10px; }
+.signin label { display: flex; flex-direction: column; gap: 4px; flex: 0 1 260px; }
+.signin input { padding: 7px 10px; width: 100%; }
+.signin button { padding: 7px 14px; }
+.who { align-items: center; }
+.msg { color: #f0883e; }
 .cloudrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #21262d; }
 .cloudrow b { min-width: 120px; }

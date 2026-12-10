@@ -2,8 +2,9 @@
 
 Open-source camera server for a Raspberry Pi or any computer on the same LAN as your cameras: finds every ONVIF
 camera by WS-Discovery, reads their RTSP stream URIs and re-streams them through go2rtc to a web grid (React/Vite)
-and the tport cam app. Optionally sends each camera to your own [tport.stream](https://tport.stream) stream so you
-can watch it away from home. MIT licence ([LICENSE](LICENSE)); no keys in the repo, you paste your own.
+and the tport cam app. Sign in once on its web page and it also adds your cameras to your
+[tport.stream](https://tport.stream) account so you can watch them away from home. MIT licence ([LICENSE](LICENSE)); no
+keys in the repo.
 
 The Python package and the Pi service keep their earlier names (`camgrid_hub`, `camgrid-hub.service`,
 `/etc/camgrid`), so existing installs upgrade in place; `tportcam-server` and `camgrid_hub` are the same command. This is the tport stream cam server for Python: use it on an old laptop or Raspberry Pi to bring cameras to the tport stream app.
@@ -62,14 +63,41 @@ credentials inside the RTSP URLs), starts go2rtc, serves the hub on port 8780 an
 the answer comes back as `{"type":"answer","sdp":...}` (the web app does this, with reconnect on drop).
 
 ## Send to tport.stream
-Cam server web app → Settings → **Send to tport.stream**: per camera, paste the stream id and publish key from the tport cam
-app, pick Sub (720p, the default) or Main (only if your plan allows it; the relay caps free keys at 720p), Save. The
-hub then runs one `ffmpeg -c copy` per camera (video only, no re-encode) from go2rtc's local RTSP to
-`rtmps://cam.tport.stream:1936/<stream id>?key=...`, restarting it after 5-60 s if it drops. Stop removes it.
+Cam server web app → Settings → **Watch away from home**: type the email of your tport.stream account, then the code
+it gets. The cam server adds every camera it has a picture from to that account by itself and remembers each one's
+stream id, publish key and relay, so there is nothing to copy and cameras send again after a restart. New cameras are
+added at the next start. Watch them in the app or at https://tport.stream/console.
 
-- Settings are kept in `<data>/cloud.json` (mode 600). `GET /api/cloud` lists stream id, quality and status
-  (`pushing` / `retrying`), never the key; `PUT /api/cloud/<camera id>` `{"stream_id", "key", "quality"}` (blank key
-  keeps the saved one for the same id); `DELETE /api/cloud/<camera id>`.
+- **Stop** pauses a camera, **Send** starts it again. **Remove** deletes it from the account with its cloud recordings;
+  it is not added again until you press Send. A camera removed in the app shows as removed here too.
+- Plan full: the camera says so. Remove another one or change the plan, then press Send.
+- The sign-in ends after a while. Cameras already added keep sending; sign in again to add or remove cameras.
+- **Sign out** forgets the account and the cameras it added here; the same cameras are picked up again at the next sign-in.
+- A camera that gets a new IP address keeps its stream (matched by its ONVIF address or `--rtsp` name).
+- Quality: 720p or less (the sub stream, the default) or full quality, if your plan has it (free is capped at 720p).
+
+The hub runs one ffmpeg per camera (video copied, no re-encode) from go2rtc's local RTSP to
+the camera's own relay, `rtmps://<relay>:1936/<stream id>?key=...`, restarting it after 2-60 s if it drops.
+Camera sound, if any, goes as Opus 48 kHz (enhanced RTMP) so the app hears it over WebRTC and HLS; this needs
+ffmpeg 8.0 or later with libopus (the hub checks at start and logs `cloud audio: opus`). An older ffmpeg sends AAC,
+which only the HLS fallback plays; point the hub at a newer one with `--ffmpeg PATH` or `FFMPEG_BIN`.
+
+Streams only while watched: per linked camera the hub long-polls `https://<relay>/api/streams/<id>/demand`
+with the publish key (one call about every 25 s while nobody watches) and starts that camera's ffmpeg only when
+someone watches it (or the plan records), stopping it 60 s after the last viewer leaves. Status `waiting for a viewer`
+= linked, nothing sent. `--always-send` pushes all the time; other API: `--api https://host` or `TPORTCAM_API`.
+A push whose camera read or relay write stalls for 5 s ends and starts again after 2 s (then 4, 8, ... up to 60 s);
+the log shows `push <camera>: started / stopped / ffmpeg exited (...)` and ffmpeg's errors, never the key.
+
+- Camera links are kept in `<data>/cloud.json`, the sign-in in `<data>/account.json` (both mode 600). `GET /api/cloud` lists stream id, quality and status
+  (`pushing` / `retrying` / `waiting for a viewer`), never the key; `PUT /api/cloud/<camera id>` `{"stream_id", "key", "quality"}` (blank key
+  keeps the saved one for the same id) links a stream made elsewhere; `DELETE /api/cloud/<camera id>` forgets a link.
+  `POST /api/account/code` `{"email"}`, `POST /api/account/signin` `{"email", "code"}`, `DELETE /api/account` sign in and
+  out without the page; `POST /api/cloud/<camera id>/send` and `/remove`.
+- `--transcode`: send H.264 (libx264, ~800 kbit/s) instead of copying. Needed for cameras that stream H.265 or send
+  packets without timestamps (ffmpeg's FLV muxer stops with "Packet is missing PTS"); costs some CPU per camera.
+- Cameras without ONVIF, or ONVIF that can't be reached: `serve --rtsp "Name=rtsp://host/main[,rtsp://host/sub]"`
+  (repeatable; `--user`/`--password` are added to URLs without a login; no multicast probe unless `--target` is given).
 - Other relay: `--relay rtmp://host:1935` or `TPORTCAM_RELAY`.
 - go2rtc's own `publish` isn't used: MediaMTX can't decode go2rtc 1.9.15's RTMP output.
 
@@ -104,7 +132,7 @@ What it installs:
 | `/usr/local/bin/go2rtc` | go2rtc v1.9.15 for the CPU (arm64 / arm / amd64); `GO2RTC_VERSION=x.y.z ./install.sh` to change |
 | `/opt/camgrid_hub` | hub code + venv (`/opt/camgrid_hub/venv/bin/camgrid_hub`) |
 | `/etc/camgrid/hub.env` | `CAMGRID_USER`, `CAMGRID_PASSWORD`, `CAMGRID_NAME`; mode 640 root:camgrid; kept on re-runs unless `--user/--password/--name` are given |
-| `/var/lib/camgrid` | generated `go2rtc.yaml` (camera passwords inside RTSP URLs), mode 700, user `camgrid` |
+| `/var/lib/camgrid` | generated `go2rtc.yaml` (camera passwords inside RTSP URLs), mode 700, user `camgrid`; also `cloud.json` and `account.json` (tport.stream keys and sign-in) |
 | `camgrid-hub.service` | systemd unit ([systemd/camgrid-hub.service](systemd/camgrid-hub.service)), runs as `camgrid`, restarts on failure, starts at boot |
 
 Day to day: `journalctl -u camgrid-hub -f` (logs), `sudo systemctl restart camgrid-hub` (picks up new cameras: they
@@ -140,6 +168,7 @@ Rebuild and commit `camgrid_hub/web/` after any change under `web/src/`.
 - `camgrid_hub/hub.py`: cameras -> go2rtc config, go2rtc process
 - `camgrid_hub/server.py`: FastAPI hub API, go2rtc proxy, serves the built web app
 - `web/src/`: React web app (`App.tsx` tabs, `Player.tsx` WebRTC with reconnect, `settings.ts`)
+- `camgrid_hub/cloud.py`: pushes to tport.stream while someone watches; `camgrid_hub/account.py`: sign-in, adds the cameras
 - `camgrid_hub/mdns.py`: `_camgrid._tcp` announce
 - `install.sh` + `systemd/camgrid-hub.service`: Raspberry Pi / Debian install
 
