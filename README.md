@@ -8,6 +8,18 @@ can watch it away from home. MIT licence ([LICENSE](LICENSE)); no keys in the re
 The Python package and the Pi service keep their earlier names (`camgrid_hub`, `camgrid-hub.service`,
 `/etc/camgrid`), so existing installs upgrade in place; `tportcam-server` and `camgrid_hub` are the same command. This is the tport stream cam server for Python: use it on an old laptop or Raspberry Pi to bring cameras to the tport stream app.
 
+## Downloads
+- **Linux** (Raspberry Pi OS 64-bit, Debian, Ubuntu):
+  [tportcam-server-linux.tar.gz](https://github.com/icedsg/tportcam-server/releases/latest/download/tportcam-server-linux.tar.gz),
+  then `tar -xzf tportcam-server-linux.tar.gz && cd tportcam-server && sudo ./install.sh` (see Raspberry Pi install below).
+- **Windows**:
+  [tportcam-server-windows.zip](https://github.com/icedsg/tportcam-server/releases/latest/download/tportcam-server-windows.zip):
+  unzip it and double-click `run.bat`. Needs Python 3.11+ from python.org; the first run makes `.venv` and downloads
+  go2rtc into `bin\`. Install ffmpeg (`winget install ffmpeg`) for Send to tport.stream. `run.bat serve --user admin
+  --password ...` passes options; the web grid is at http://localhost:8780/.
+
+A tag `v*` builds both kits (`scripts/make_release.py`) and publishes them with the release workflow in `.github/workflows/`.
+
 ## Setup (any computer: Linux, macOS, Windows)
 Needs Python 3.11+, [go2rtc](https://github.com/AlexxIT/go2rtc) (on PATH, `GO2RTC_BIN` or `--go2rtc`) and ffmpeg
 for Send to tport.stream. On a Pi, use the installer below instead.

@@ -7,3 +7,5 @@ cameras.json
 creds.json
 data/
 node_modules/
+dist/
+bin/

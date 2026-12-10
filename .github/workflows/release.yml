@@ -1,0 +1,67 @@
+name: release
+# A tag v* (or a manual run) builds the Linux and Windows download kits and puts them on a GitHub release.
+# Fixed asset names, so https://github.com/icedsg/tportcam-server/releases/latest/download/<name> always works.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kits:
+    if: github.repository == 'icedsg/tportcam-server'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]" && python -m pytest -q
+      - run: python scripts/make_release.py --out dist
+      - name: Linux kit installs (dry run)
+        run: |
+          mkdir -p /tmp/kit && tar -xzf dist/tportcam-server-linux.tar.gz -C /tmp/kit
+          cd /tmp/kit/tportcam-server && ./install.sh --dry-run --no-start
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kits
+          path: dist/
+
+  windows-check:
+    needs: kits
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: kits
+          path: dist
+      - name: Windows kit first run
+        shell: cmd
+        run: |
+          tar.exe -xf dist\tportcam-server-windows.zip -C %RUNNER_TEMP%
+          call %RUNNER_TEMP%\tportcam-server\run.bat --help || exit /b 1
+          if not exist %RUNNER_TEMP%\tportcam-server\bin\go2rtc.exe exit /b 1
+
+  publish:
+    needs: [kits, windows-check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kits
+          path: dist
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          [ "$GITHUB_REF_TYPE" = tag ] || tag="v$(python3 scripts/make_release.py --version)"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --target "$GITHUB_SHA" --title "tport stream cam server $tag" --notes-file dist/NOTES.md --latest
+          gh release upload "$tag" dist/tportcam-server-linux.tar.gz dist/tportcam-server-windows.zip --clobber
