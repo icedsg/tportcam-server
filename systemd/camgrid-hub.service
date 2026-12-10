@@ -1,5 +1,5 @@
 [Unit]
-Description=camgrid hub (ONVIF discovery, go2rtc re-stream, web grid on 8780)
+Description=tport stream cam server (ONVIF discovery, go2rtc re-stream, web grid on 8780)
 Wants=network-online.target
 After=network-online.target
 

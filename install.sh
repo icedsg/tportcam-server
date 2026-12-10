@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# camgrid hub installer for Raspberry Pi OS 64-bit (Debian bookworm/trixie; also any Debian/Ubuntu on amd64/arm64).
+# tport stream cam server installer for Raspberry Pi OS 64-bit (Debian bookworm/trixie; also any Debian/Ubuntu on amd64/arm64).
 #   sudo ./install.sh [--user CAMUSER --password CAMPASS] [--name "Hall hub"] [--dry-run] [--no-start]
 # Re-running it upgrades the code and keeps /etc/camgrid/hub.env (camera login) unless --user/--password are given.
 set -euo pipefail
@@ -74,7 +74,7 @@ if [ -n "$CAM_USER$CAM_PASS$HUB_NAME" ] || [ ! -f "$ETC/hub.env" ]; then
     echo "+ write $ETC/hub.env (CAMGRID_USER=${CAM_USER:-<blank>}, password hidden), mode 640 root:$SVC_USER"
   else
     umask 027
-    HUB_NAME="${HUB_NAME:-camgrid hub $(hostname)}"
+    HUB_NAME="${HUB_NAME:-tport stream cam server $(hostname)}"
     # systemd EnvironmentFile format; the name is single-quoted (spaces), so no ' in it
     printf "CAMGRID_USER=%s\nCAMGRID_PASSWORD=%s\nCAMGRID_NAME='%s'\n" \
       "$CAM_USER" "$CAM_PASS" "${HUB_NAME//\'/}" > "$ETC/hub.env"

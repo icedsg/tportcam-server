@@ -1,4 +1,4 @@
-"""Announces the hub on the LAN as `_camgrid._tcp` so the app can find it."""
+"""Announces the cam server on the LAN as `_camgrid._tcp` so the app can find it."""
 from __future__ import annotations
 
 import socket

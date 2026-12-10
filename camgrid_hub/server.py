@@ -26,7 +26,7 @@ class CloudIn(BaseModel):
     enabled: bool = True
 
 
-def create_app(cameras: list[HubCamera], hub_name: str = "camgrid hub",
+def create_app(cameras: list[HubCamera], hub_name: str = "tport stream cam server",
                go2rtc_url: str = f"http://127.0.0.1:{GO2RTC_API}",
                transport: httpx.AsyncBaseTransport | None = None,
                cloud: CloudSettings | None = None, pushers: Pushers | None = None) -> FastAPI:
@@ -37,7 +37,7 @@ def create_app(cameras: list[HubCamera], hub_name: str = "camgrid hub",
         yield
         await client.aclose()
 
-    app = FastAPI(title="camgrid hub", docs_url=None, redoc_url=None, lifespan=lifespan)
+    app = FastAPI(title="tport stream cam server", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.cameras = cameras
 
     def find(cam_id: str) -> HubCamera:

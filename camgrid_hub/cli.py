@@ -74,7 +74,7 @@ def cmd_serve(a) -> int:
     cloud = CloudSettings(Path(a.data) / "cloud.json", a.relay)
     pushers = Pushers(cloud, {c.id for c in cams if c.main}, f"rtsp://127.0.0.1:{GO2RTC_RTSP}").start()
     pushers.sync()
-    name = a.name or f"camgrid hub {socket.gethostname()}"
+    name = a.name or f"tport stream cam server {socket.gethostname()}"
     mdns = None if a.no_mdns else Announcer(name, a.port).start()
     try:
         uvicorn.run(create_app(cams, name, cloud=cloud, pushers=pushers),
@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--password", default="")
     s.add_argument("--host", default="0.0.0.0")
     s.add_argument("--port", type=int, default=8780)
-    s.add_argument("--name", default="", help="hub name shown in the app (default: camgrid hub <hostname>)")
+    s.add_argument("--name", default="", help="cam server name shown in the app (default: tport stream cam server <hostname>)")
     s.add_argument("--data", default="data", help="folder for the generated go2rtc.yaml")
     s.add_argument("--go2rtc", default="", help="go2rtc binary (or GO2RTC_BIN, or on PATH)")
     s.add_argument("--go2rtc-config", action="append", default=[], metavar="FILE",

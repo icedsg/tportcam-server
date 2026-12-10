@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Camera, Cloud, getCloud, removeCloud, saveCloud } from "./api";
 
 // Send to tport.stream: stream id + publish key copied from the tport cam app; the hub pushes that camera to the
-// relay. Keys are sent to the hub once and never shown again.
+// relay. Keys are sent to the cam server once and never shown again.
 export function CloudSettings({ cams }: { cams: Camera[] }) {
   const [cloud, setCloud] = useState<Cloud | null>(null);
   const load = useCallback(() => void getCloud().then(setCloud).catch(() => setCloud(null)), []);

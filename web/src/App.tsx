@@ -39,7 +39,7 @@ export function App() {
   return (
     <>
       <header>
-        <h1>{hub?.name || "camgrid hub"}</h1>
+        <h1>{hub?.name || "tport stream cam server"}</h1>
         <nav>
           {TABS.map((t) => (
             <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
@@ -50,7 +50,7 @@ export function App() {
       </header>
       {error && (
         <p className="note">
-          Can't reach the hub ({error}). <button onClick={load}>Try again</button>
+          Can't reach the cam server ({error}). <button onClick={load}>Try again</button>
         </p>
       )}
       {tab === "grid" && cams && <Grid cams={live} settings={settings} setSettings={setSettings} onOpen={setFull} />}
@@ -72,7 +72,7 @@ export function App() {
 type SettingsProps = { settings: Settings; setSettings: (s: Partial<Settings>) => void };
 
 function Grid({ cams, settings, setSettings, onOpen }: SettingsProps & { cams: Camera[]; onOpen: (id: string) => void }) {
-  if (!cams.length) return <p className="note">No cameras with a stream yet. Check the camera credentials on the hub.</p>;
+  if (!cams.length) return <p className="note">No cameras with a stream yet. Check the camera credentials on the cam server.</p>;
   return (
     <>
       <div className="cols">
@@ -150,7 +150,7 @@ function SettingsView({ hub, settings, setSettings }: SettingsProps & { hub: Hub
       <p className="dim">These settings are kept in this browser.</p>
       {hub && (
         <p className="dim">
-          Hub: {hub.name} · {hub.cameras} camera{hub.cameras === 1 ? "" : "s"} · API {hub.api}
+          Cam server: {hub.name} · {hub.cameras} camera{hub.cameras === 1 ? "" : "s"} · API {hub.api}
         </p>
       )}
     </div>

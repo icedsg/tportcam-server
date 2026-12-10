@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-// WebRTC through the hub's go2rtc proxy; reconnects when the stream drops.
+// WebRTC through the cam server's go2rtc proxy; reconnects when the stream drops.
 export function Player({ url }: { url: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState("connecting");

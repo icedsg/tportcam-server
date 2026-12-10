@@ -1,4 +1,4 @@
-# tportcam-server
+# tport stream cam server for Python
 
 Open-source camera server for a Raspberry Pi or any computer on the same LAN as your cameras: finds every ONVIF
 camera by WS-Discovery, reads their RTSP stream URIs and re-streams them through go2rtc to a web grid (React/Vite)
@@ -6,7 +6,7 @@ and the tport cam app. Optionally sends each camera to your own [tport.stream](h
 can watch it away from home. MIT licence ([LICENSE](LICENSE)); no keys in the repo, you paste your own.
 
 The Python package and the Pi service keep their earlier names (`camgrid_hub`, `camgrid-hub.service`,
-`/etc/camgrid`), so existing installs upgrade in place; `tportcam-server` and `camgrid_hub` are the same command.
+`/etc/camgrid`), so existing installs upgrade in place; `tportcam-server` and `camgrid_hub` are the same command. This is the tport stream cam server for Python: use it on an old laptop or Raspberry Pi to bring cameras to the tport stream app.
 
 ## Setup (any computer: Linux, macOS, Windows)
 Needs Python 3.11+, [go2rtc](https://github.com/AlexxIT/go2rtc) (on PATH, `GO2RTC_BIN` or `--go2rtc`) and ffmpeg
@@ -50,7 +50,7 @@ credentials inside the RTSP URLs), starts go2rtc, serves the hub on port 8780 an
 the answer comes back as `{"type":"answer","sdp":...}` (the web app does this, with reconnect on drop).
 
 ## Send to tport.stream
-Hub web app → Settings → **Send to tport.stream**: per camera, paste the stream id and publish key from the tport cam
+Cam server web app → Settings → **Send to tport.stream**: per camera, paste the stream id and publish key from the tport cam
 app, pick Sub (720p, the default) or Main (only if your plan allows it; the relay caps free keys at 720p), Save. The
 hub then runs one `ffmpeg -c copy` per camera (video only, no re-encode) from go2rtc's local RTSP to
 `rtmps://cam.tport.stream:1936/<stream id>?key=...`, restarting it after 5-60 s if it drops. Stop removes it.
